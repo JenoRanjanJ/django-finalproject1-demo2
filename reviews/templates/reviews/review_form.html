@@ -1,0 +1,14 @@
+{% extends 'reviews/base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>{% if object %}Edit{% else %}Add{% endif %} Review</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit</button>
+        <a href="{% if object %}{% url 'book_detail' object.book.pk %}{% else %}{% url 'book_list' %}{% endif %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

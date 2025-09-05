@@ -1,0 +1,55 @@
+{% extends 'reviews/base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Book Catalog</h1>
+    
+    <div class="book-grid">
+        {% for book in books %}
+            <div class="book-card">
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }} cover">
+                <div class="book-info">
+                    <h3><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h3>
+                    <p class="author">by {{ book.author }}</p>
+                    <div class="rating">
+                        {% with avg_rating=book.average_rating %}
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= avg_rating %}
+                                    <span class="star filled">★</span>
+                                {% else %}
+                                    <span class="star">☆</span>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="rating-value">({{ avg_rating|floatformat:1 }})</span>
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>No books found.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}">Previous</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current-page">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}">Last</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
